@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.40.1.0] - 2026-05-17
+
+## **AskUserQuestion fallback no longer hard-blocks hosts without AUQ tools.**
+## **Codex Default-mode plan reviews can ask the user in chat and continue.**
+
+Some hosts expose no callable `AskUserQuestion` variant in normal execution. Codex Default mode is the concrete failure case: `request_user_input` exists only in Plan mode, and no MCP `AskUserQuestion` tool is present. The generated gstack skills previously treated that as a hard `BLOCKED - AskUserQuestion unavailable` condition, which stopped workflows like `/plan-eng-review` even though the agent could still present the decision brief in normal chat.
+
+### Itemized changes
+
+#### Changed
+
+- `scripts/resolvers/preamble/generate-ask-user-format.ts` — replaces the hard-block rule with an explicit no-tool chat fallback: emit the full decision brief, end the turn, and wait for the user's reply before continuing.
+- `scripts/resolvers/preamble/generate-completion-status.ts` — plan-mode skill invocation now points to the same no-tool fallback instead of declaring the skill blocked.
+- Generated `SKILL.md` files — refreshed host-facing instructions across gstack skills so Codex, OpenClaw, Hermes, and Claude variants get the same fallback behavior.
+
+#### Tests
+
+- `test/resolver-ask-user-format.test.ts` now locks the Codex Default-mode fallback wording so future resolver edits cannot reintroduce the hard block.
+
 ## [1.39.2.0] - 2026-05-15
 
 ## **Conductor workspaces wire `GSTACK_*` keys straight into gbrain embeddings and paid evals.**
